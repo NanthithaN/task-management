@@ -15,6 +15,7 @@ public class Task {
     private LocalDateTime updatedAt;
     private LocalDate dueDate;
     private Long assignedTo;
+    private Long assignedBy;
     private TaskPriority priority;
     private TaskStatus status;
 
@@ -23,7 +24,7 @@ public class Task {
 
     public Task(Long id, String title, String description,
                 LocalDateTime createdAt, LocalDateTime updatedAt,
-                LocalDate dueDate, Long assignedTo,
+                LocalDate dueDate, Long assignedTo, Long assignedBy,
                 TaskPriority priority, TaskStatus status) {
 
         this.id = id;
@@ -33,6 +34,7 @@ public class Task {
         this.updatedAt = updatedAt;
         this.dueDate = dueDate;
         this.assignedTo = assignedTo;
+        this.assignedBy=assignedBy;
         this.priority = priority;
         this.status = status;
     }
@@ -93,6 +95,14 @@ public class Task {
 
     public void setAssignedTo(Long assignedTo) {
         this.assignedTo = assignedTo;
+    }
+
+    public Long getAssignedBy() {
+        return assignedBy;
+    }
+
+    public void setAssignedBy(Long assignedBy) {
+        this.assignedBy = assignedBy;
     }
 
     public TaskPriority getPriority() {
