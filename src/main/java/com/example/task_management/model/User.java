@@ -9,20 +9,18 @@ public class User {
     private String email;
     private String password;
     private LocalDateTime regDate;
-    private UserRole role;
 
     public User() {
     }
 
     public User(Long userId, String userName, String email,
-                String password, LocalDateTime regDate, UserRole role) {
+                String password, LocalDateTime regDate) {
 
         this.userId = userId;
         this.userName = userName;
         this.email = email;
         this.password = password;
         this.regDate = regDate;
-        this.role = role;
     }
 
     public Long getUserId() {
@@ -65,11 +63,4 @@ public class User {
         this.regDate = regDate;
     }
 
-    public UserRole getRole() {
-        return role;
-    }
-
-    public void setRole(UserRole role) {
-        this.role = role;
-    }
 }
