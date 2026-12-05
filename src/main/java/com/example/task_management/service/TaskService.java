@@ -9,8 +9,8 @@ import com.example.task_management.model.TaskStatus;
 
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
+import com.example.task_management.exception.ResourceNotFoundException;
 
-import com.example.task_management.model.User;
 
 import org.springframework.stereotype.Service;
 
@@ -66,8 +66,9 @@ public class TaskService {
     public TaskResponse getTaskById(Long taskId) {
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Task not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Task not found with id: " + taskId
+                ));
 
         return mapToResponse(task);
     }
@@ -102,7 +103,9 @@ public class TaskService {
         boolean deleted = taskRepository.deleteById(taskId);
 
         if (!deleted) {
-            throw new IllegalArgumentException("Task not found");
+            throw new ResourceNotFoundException(
+                    "Task not found with id: " + taskId
+            );
         }
     }
 
@@ -170,9 +173,9 @@ public class TaskService {
     private void checkUserExists(Long userId) {
 
         userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + userId
+                ));
     }
 
     private TaskResponse mapToResponse(Task task) {
