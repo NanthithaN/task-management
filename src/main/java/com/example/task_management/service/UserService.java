@@ -4,7 +4,8 @@ import com.example.task_management.dto.UserRequest;
 import com.example.task_management.dto.UserResponse;
 import com.example.task_management.model.User;
 import com.example.task_management.repository.UserRepository;
-
+import com.example.task_management.exception.ResourceNotFoundException;
+import com.example.task_management.exception.DuplicateResourceException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -29,7 +30,9 @@ public class UserService {
     public UserResponse createUser(UserRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new DuplicateResourceException(
+                    "An account with this email already exists."
+            );
         }
 
         User user = new User();
@@ -59,8 +62,9 @@ public class UserService {
     public UserResponse getUserById(Long userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + userId
+                ));
 
         return mapToResponse(user);
     }
@@ -68,8 +72,9 @@ public class UserService {
     public UserResponse getUserByEmail(String email) {
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with email: " + email
+                ));
 
         return mapToResponse(user);
     }
@@ -77,17 +82,17 @@ public class UserService {
     public UserResponse updateUser(Long userId, UserRequest request) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + userId
+                ));
 
-        // Check whether another user already uses this email
-        userRepository.findByEmail(request.getEmail())
-                .ifPresent(existingUser -> {
-                    if (!existingUser.getUserId().equals(userId)) {
-                        throw new IllegalArgumentException(
-                                "Email already exists");
-                    }
-                });
+        if (userRepository.existsByEmail(request.getEmail())
+                && !user.getEmail().equalsIgnoreCase(request.getEmail())) {
+
+            throw new DuplicateResourceException(
+                    "An account with this email already exists."
+            );
+        }
 
         user.setUserName(request.getUserName());
         user.setEmail(request.getEmail());
@@ -106,7 +111,9 @@ public class UserService {
         boolean deleted = userRepository.deleteById(userId);
 
         if (!deleted) {
-            throw new IllegalArgumentException("User not found");
+            throw new ResourceNotFoundException(
+                    "User not found with id: " + userId
+            );
         }
     }
 

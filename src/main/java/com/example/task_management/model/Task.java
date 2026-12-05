@@ -39,8 +39,6 @@ public class Task {
         this.status = status;
     }
 
-    // Getters and Setters
-
     public Long getTaskId() {
         return id;
     }
