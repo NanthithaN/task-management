@@ -1,16 +1,30 @@
 
 package com.example.task_management.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+@Entity
+@Table(name = "users")
 public class User {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
+
     private String userName;
     private String email;
     private String password;
     private LocalDateTime regDate;
     private boolean active = true;
+
+    @OneToMany(mappedBy = "assignedTo")
+    private List<Task> assignedTasks = new ArrayList<>();
+
+    @OneToMany(mappedBy = "assignedBy")
+    private List<Task> createdTasks = new ArrayList<>();
 
     public User() {
     }
@@ -66,11 +80,6 @@ public class User {
         this.regDate = regDate;
     }
 
-    public boolean isActive() {
-        return active;
-    }
 
-    public void setActive(boolean active) {
-        this.active = active;
     }
 }
