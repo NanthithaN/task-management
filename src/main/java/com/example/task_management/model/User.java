@@ -18,6 +18,7 @@ public class User {
     private String email;
     private String password;
     private LocalDateTime regDate;
+    private boolean active = true;
 
     @OneToMany(mappedBy = "assignedTo")
     private List<Task> assignedTasks = new ArrayList<>();
@@ -36,6 +37,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.regDate = regDate;
+        this.active = true;
     }
 
     public Long getUserId() {
@@ -78,11 +80,6 @@ public class User {
         this.regDate = regDate;
     }
 
-    public List<Task> getAssignedTasks() {
-        return assignedTasks;
-    }
 
-    public List<Task> getCreatedTasks() {
-        return createdTasks;
     }
 }
