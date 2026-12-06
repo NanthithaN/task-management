@@ -1,3 +1,4 @@
+
 package com.example.task_management.model;
 
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ public class User {
     private String email;
     private String password;
     private LocalDateTime regDate;
+    private boolean active = true;
 
     public User() {
     }
@@ -21,6 +23,7 @@ public class User {
         this.email = email;
         this.password = password;
         this.regDate = regDate;
+        this.active = true;
     }
 
     public Long getUserId() {
@@ -63,4 +66,11 @@ public class User {
         this.regDate = regDate;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 }
