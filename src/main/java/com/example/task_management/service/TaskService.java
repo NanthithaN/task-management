@@ -1,3 +1,4 @@
+
 package com.example.task_management.service;
 
 import com.example.task_management.dto.TaskRequest;
@@ -6,11 +7,12 @@ import com.example.task_management.dto.TaskResponse;
 import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
+import com.example.task_management.model.User;
 
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
-import com.example.task_management.exception.ResourceNotFoundException;
 
+import com.example.task_management.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
 
@@ -33,16 +35,17 @@ public class TaskService {
 
     public TaskResponse createTask(TaskRequest request) {
 
-        validateUsers(request.getAssignedTo(), request.getAssignedBy());
-
         Task task = new Task();
 
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
         task.setDueDate(request.getDueDate());
 
-        task.setAssignedTo(request.getAssignedTo());
-        task.setAssignedBy(request.getAssignedBy());
+        User assignedTo = findUserOrThrow(request.getAssignedTo());
+        User assignedBy = findUserOrThrow(request.getAssignedBy());
+
+        task.setAssignedTo(assignedTo);
+        task.setAssignedBy(assignedBy);
 
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
@@ -76,17 +79,19 @@ public class TaskService {
     public TaskResponse updateTask(Long taskId, TaskRequest request) {
 
         Task task = taskRepository.findById(taskId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Task not found"));
-
-        validateUsers(request.getAssignedTo(), request.getAssignedBy());
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Task not found with id: " + taskId
+                ));
 
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
         task.setDueDate(request.getDueDate());
 
-        task.setAssignedTo(request.getAssignedTo());
-        task.setAssignedBy(request.getAssignedBy());
+        User assignedTo = findUserOrThrow(request.getAssignedTo());
+        User assignedBy = findUserOrThrow(request.getAssignedBy());
+
+        task.setAssignedTo(assignedTo);
+        task.setAssignedBy(assignedBy);
 
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
@@ -127,7 +132,7 @@ public class TaskService {
 
     public List<TaskResponse> getTasksByAssignedTo(Long userId) {
 
-        checkUserExists(userId);
+        findUserOrThrow(userId);
 
         return taskRepository.findByAssignedTo(userId)
                 .stream()
@@ -137,7 +142,7 @@ public class TaskService {
 
     public List<TaskResponse> getTasksByAssignedBy(Long userId) {
 
-        checkUserExists(userId);
+        findUserOrThrow(userId);
 
         return taskRepository.findByAssignedBy(userId)
                 .stream()
@@ -145,7 +150,6 @@ public class TaskService {
                 .toList();
     }
 
-    // Search tasks using multiple filters
     public List<TaskResponse> searchTasks(
             TaskStatus status,
             TaskPriority priority,
@@ -159,20 +163,14 @@ public class TaskService {
                         priority == null || task.getPriority() == priority)
                 .filter(task ->
                         assignedTo == null ||
-                                task.getAssignedTo().equals(assignedTo))
+                                task.getAssignedTo().getUserId().equals(assignedTo))
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    private void validateUsers(Long assignedTo, Long assignedBy) {
+    private User findUserOrThrow(Long userId) {
 
-        checkUserExists(assignedTo);
-        checkUserExists(assignedBy);
-    }
-
-    private void checkUserExists(Long userId) {
-
-        userRepository.findById(userId)
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "User not found with id: " + userId
                 ));
@@ -190,8 +188,8 @@ public class TaskService {
         response.setUpdatedAt(task.getUpdatedAt());
         response.setDueDate(task.getDueDate());
 
-        response.setAssignedTo(task.getAssignedTo());
-        response.setAssignedBy(task.getAssignedBy());
+        response.setAssignedTo(task.getAssignedTo().getUserId());
+        response.setAssignedBy(task.getAssignedBy().getUserId());
 
         response.setPriority(task.getPriority());
         response.setStatus(task.getStatus());
