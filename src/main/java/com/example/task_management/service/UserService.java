@@ -2,7 +2,9 @@ package com.example.task_management.service;
 
 import com.example.task_management.dto.UserRequest;
 import com.example.task_management.dto.UserResponse;
+import com.example.task_management.exception.BusinessRuleException;
 import com.example.task_management.model.User;
+import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
 import com.example.task_management.exception.ResourceNotFoundException;
 import com.example.task_management.exception.DuplicateResourceException;
@@ -17,14 +19,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
+    private final TaskRepository taskRepository;
     //Dependency injection
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            TaskRepository taskRepository) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.taskRepository=taskRepository;
     }
 
     public UserResponse createUser(UserRequest request) {
@@ -108,13 +112,29 @@ public class UserService {
 
     public void deleteUser(Long userId) {
 
-        boolean deleted = userRepository.deleteById(userId);
+        // Check whether user exists
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with id: " + userId
+                        ));
 
-        if (!deleted) {
-            throw new ResourceNotFoundException(
-                    "User not found with id: " + userId
+        // Check whether user is assigned to tasks
+        boolean isAssigned =
+                taskRepository.existsByAssignedTo(userId);
+
+        // Check whether user assigned tasks to others
+        boolean hasCreatedTasks =
+                taskRepository.existsByAssignedBy(userId);
+
+        if (isAssigned || hasCreatedTasks) {
+
+            throw new BusinessRuleException(
+                    "User cannot be deleted because they are associated with existing tasks. Reassign the tasks first."
             );
         }
+
+        userRepository.deleteById(userId);
     }
 
     // Convert User model into UserResponse DTO

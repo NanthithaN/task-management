@@ -85,4 +85,19 @@ public class InMemoryTaskRepository implements TaskRepository {
     public synchronized boolean deleteById(Long taskId) {
         return tasks.removeIf(task -> task.getTaskId().equals(taskId));
     }
+    @Override
+    public synchronized boolean existsByAssignedTo(Long userId) {
+
+        return tasks.stream()
+                .anyMatch(task ->
+                        task.getAssignedTo().getUserId().equals(userId));
+    }
+
+    @Override
+    public synchronized boolean existsByAssignedBy(Long userId) {
+
+        return tasks.stream()
+                .anyMatch(task ->
+                        task.getAssignedBy().getUserId().equals(userId));
+    }
 }

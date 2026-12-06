@@ -4,7 +4,7 @@ import jakarta.validation.constraints.*;
 public class UserRequest {
 
     @NotBlank(message = "Username is required")
-    @Size(min = 3,max = 50,message = "Username must contain 2 to 50 characters")
+    @Size(min = 3,max = 50,message = "Username must contain 3 to 50 characters")
     private String userName;
 
     @NotBlank(message = "Email is required")

@@ -24,4 +24,8 @@ public interface TaskRepository {
     List<Task> findByPriority(TaskPriority priority);
 
     boolean deleteById(Long taskId);
+
+    boolean existsByAssignedTo(Long userId);
+
+    boolean existsByAssignedBy(Long userId);
 }

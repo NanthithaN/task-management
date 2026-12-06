@@ -68,4 +68,14 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
         jpaRepository.deleteById(taskId);
         return true;
     }
+
+    @Override
+    public boolean existsByAssignedTo(Long userId) {
+        return jpaRepository.existsByAssignedTo_UserId(userId);
+    }
+
+    @Override
+    public boolean existsByAssignedBy(Long userId) {
+        return jpaRepository.existsByAssignedBy_UserId(userId);
+    }
 }

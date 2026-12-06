@@ -19,4 +19,8 @@ public interface SpringDataTaskRepository
     List<Task> findByStatus(TaskStatus status);
 
     List<Task> findByPriority(TaskPriority priority);
+
+    boolean existsByAssignedTo_UserId(Long userId);
+
+    boolean existsByAssignedBy_UserId(Long userId);
 }
