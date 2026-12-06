@@ -1,22 +1,36 @@
+
 package com.example.task_management.model;
 
-import com.example.task_management.model.TaskPriority;
-import com.example.task_management.model.TaskStatus;
-
+import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "tasks")
 public class Task {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String title;
     private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDate dueDate;
-    private Long assignedTo;
-    private Long assignedBy;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_to", nullable = false)
+    private User assignedTo;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_by", nullable = false)
+    private User assignedBy;
+
+    @Enumerated(EnumType.STRING)
     private TaskPriority priority;
+
+    @Enumerated(EnumType.STRING)
     private TaskStatus status;
 
     public Task() {
@@ -24,7 +38,7 @@ public class Task {
 
     public Task(Long id, String title, String description,
                 LocalDateTime createdAt, LocalDateTime updatedAt,
-                LocalDate dueDate, Long assignedTo, Long assignedBy,
+                LocalDate dueDate, User assignedTo, User assignedBy,
                 TaskPriority priority, TaskStatus status) {
 
         this.id = id;
@@ -34,7 +48,7 @@ public class Task {
         this.updatedAt = updatedAt;
         this.dueDate = dueDate;
         this.assignedTo = assignedTo;
-        this.assignedBy=assignedBy;
+        this.assignedBy = assignedBy;
         this.priority = priority;
         this.status = status;
     }
@@ -87,19 +101,19 @@ public class Task {
         this.dueDate = dueDate;
     }
 
-    public Long getAssignedTo() {
+    public User getAssignedTo() {
         return assignedTo;
     }
 
-    public void setAssignedTo(Long assignedTo) {
+    public void setAssignedTo(User assignedTo) {
         this.assignedTo = assignedTo;
     }
 
-    public Long getAssignedBy() {
+    public User getAssignedBy() {
         return assignedBy;
     }
 
-    public void setAssignedBy(Long assignedBy) {
+    public void setAssignedBy(User assignedBy) {
         this.assignedBy = assignedBy;
     }
 

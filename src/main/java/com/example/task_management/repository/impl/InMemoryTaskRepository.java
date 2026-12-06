@@ -1,10 +1,13 @@
+
 package com.example.task_management.repository.impl;
 
 import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.repository.TaskRepository;
+
 import org.springframework.stereotype.Repository;
+import org.springframework.context.annotation.Profile;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +15,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Repository
+@Profile("memory")
 public class InMemoryTaskRepository implements TaskRepository {
 
     private final List<Task> tasks = new ArrayList<>();
@@ -52,14 +56,14 @@ public class InMemoryTaskRepository implements TaskRepository {
     @Override
     public synchronized List<Task> findByAssignedTo(Long userId) {
         return tasks.stream()
-                .filter(task -> task.getAssignedTo().equals(userId))
+                .filter(task -> task.getAssignedTo().getUserId().equals(userId))
                 .toList();
     }
 
     @Override
     public synchronized List<Task> findByAssignedBy(Long userId) {
         return tasks.stream()
-                .filter(task -> task.getAssignedBy().equals(userId))
+                .filter(task -> task.getAssignedBy().getUserId().equals(userId))
                 .toList();
     }
 

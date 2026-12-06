@@ -8,8 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-
+import org.springframework.context.annotation.Profile;
 @Repository
+@Profile("memory")
 public class InMemoryUserRepository implements UserRepository {
 
     private final List<User> users = new ArrayList<>();
