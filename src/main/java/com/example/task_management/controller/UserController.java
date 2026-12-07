@@ -73,4 +73,13 @@ public class UserController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}/permanent")
+    public ResponseEntity<Void> permanentlyDeleteUser(
+            @PathVariable Long id) {
+
+        userService.permanentlyDeleteUser(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }

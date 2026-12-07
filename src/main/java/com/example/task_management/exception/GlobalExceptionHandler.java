@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
     private static final Logger log =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // 1. Resource not found - 404
+    //Resource not found - 404
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(
             ResourceNotFoundException ex,
@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 2. Duplicate resource - 409
+    //Duplicate resource - 409
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicate(
             DuplicateResourceException ex,
@@ -57,22 +57,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 3. Invalid business operation - 400
-    @ExceptionHandler(InvalidOperationException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidOperation(
-            InvalidOperationException ex,
-            HttpServletRequest request) {
-
-        log.warn("Invalid operation: {}", ex.getMessage());
-
-        return buildResponse(
-                HttpStatus.BAD_REQUEST,
-                ex.getMessage(),
-                request
-        );
-    }
-
-    // 4. DTO validation errors - 400
+    //DTO validation errors - 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(
             MethodArgumentNotValidException ex,
@@ -98,7 +83,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 5. Invalid JSON, date or enum value - 400
+    //Invalid JSON, date or enum value - 400
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidRequestBody(
             HttpMessageNotReadableException ex,
@@ -113,7 +98,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 6. Invalid query parameter type or path variable - 400
+    //Invalid query parameter type or path variable - 400
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex,
@@ -128,7 +113,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 7. Missing required query parameter - 400
+    //Missing required query parameter - 400
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiErrorResponse> handleMissingParameter(
             MissingServletRequestParameterException ex,
@@ -143,7 +128,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 8. Constraint validation errors - 400
+    //Constraint validation errors - 400
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
             ConstraintViolationException ex,
@@ -158,7 +143,7 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 9. Unexpected errors - 500
+    //Unexpected errors - 500
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
             Exception ex,
@@ -178,16 +163,11 @@ public class GlobalExceptionHandler {
             BusinessRuleException ex,
             HttpServletRequest request) {
 
-        ApiErrorResponse response = new ApiErrorResponse(
-                Instant.now(),
-                HttpStatus.CONFLICT.value(),
-                "Conflict",
+        return buildResponse(
+                HttpStatus.CONFLICT,
                 ex.getMessage(),
-                request.getRequestURI()
+                request
         );
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(response);
     }
 
     // Common response builder

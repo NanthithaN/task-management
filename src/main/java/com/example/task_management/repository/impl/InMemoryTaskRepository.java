@@ -113,4 +113,14 @@ public class InMemoryTaskRepository implements TaskRepository {
                                 statuses.contains(task.getStatus())
                 );
     }
+    @Override
+    public synchronized boolean existsByAssignedToOrAssignedBy(Long userId) {
+        return tasks.stream().anyMatch(task ->
+                (task.getAssignedTo() != null &&
+                        task.getAssignedTo().getUserId().equals(userId))
+                        ||
+                        (task.getAssignedBy() != null &&
+                                task.getAssignedBy().getUserId().equals(userId))
+        );
+    }
 }

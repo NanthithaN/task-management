@@ -80,4 +80,12 @@ public class InMemoryUserRepository implements UserRepository {
     public synchronized boolean deleteById(Long userId) {
         return users.removeIf(user -> user.getUserId().equals(userId));
     }
+
+    @Override
+    public synchronized boolean existsByUserIdAndActiveFalse(Long userId) {
+        return users.stream()
+                .anyMatch(user ->
+                        user.getUserId().equals(userId) && !user.isActive()
+                );
+    }
 }

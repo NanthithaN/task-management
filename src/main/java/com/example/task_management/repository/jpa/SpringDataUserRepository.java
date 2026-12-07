@@ -17,4 +17,6 @@ public interface SpringDataUserRepository
     List<User> findByActiveTrue();
 
     boolean existsByUserIdAndActiveTrue(Long userId);
+
+    boolean existsByUserIdAndActiveFalse(Long userId);
 }

@@ -87,4 +87,12 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
         return jpaRepository
                 .existsByAssignedTo_UserIdAndStatusIn(userId, statuses);
     }
+
+    @Override
+    public boolean existsByAssignedToOrAssignedBy(Long userId) {
+        return jpaRepository
+                .existsByAssignedTo_UserIdOrAssignedBy_UserId(
+                        userId, userId
+                );
+    }
 }

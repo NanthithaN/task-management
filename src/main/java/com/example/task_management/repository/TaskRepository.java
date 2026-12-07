@@ -33,4 +33,5 @@ public interface TaskRepository {
             Long userId,
             List<TaskStatus> statuses
     );
+    boolean existsByAssignedToOrAssignedBy(Long userId);
 }

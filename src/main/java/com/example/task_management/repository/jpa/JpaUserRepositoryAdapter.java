@@ -64,4 +64,9 @@ public class JpaUserRepositoryAdapter implements UserRepository {
     public boolean existsByUserIdAndActiveTrue(Long userId) {
         return jpaRepository.existsByUserIdAndActiveTrue(userId);
     }
+
+    @Override
+    public boolean existsByUserIdAndActiveFalse(Long userId) {
+        return jpaRepository.existsByUserIdAndActiveFalse(userId);
+    }
 }

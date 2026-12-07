@@ -127,12 +127,12 @@ public class UserService {
         boolean hasActiveTasks =
                 taskRepository.existsByAssignedTo_UserIdAndStatusIn(
                         userId,
-                        List.of(TaskStatus.PENDING, TaskStatus.IN_PROGRESS)
+                        List.of(TaskStatus.NOT_STARTED, TaskStatus.IN_PROGRESS)
                 );
 
         if (hasActiveTasks) {
             throw new BusinessRuleException(
-                    "Cannot deactivate user. Reassign or complete their pending and in-progress tasks first."
+                    "Cannot deactivate user. Reassign or complete their not started and in-progress tasks first."
             );
         }
 
@@ -140,6 +140,30 @@ public class UserService {
         userRepository.save(user);
     }
 
+    @Transactional
+    public void permanentlyDeleteUser(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        if (user.isActive()) {
+            throw new BusinessRuleException(
+                    "Only inactive users can be permanently deleted"
+            );
+        }
+
+        boolean hasTasks =
+                taskRepository.existsByAssignedToOrAssignedBy(userId);
+
+        if (hasTasks) {
+            throw new BusinessRuleException(
+                    "Cannot permanently delete user because task records are associated with them"
+            );
+        }
+
+        userRepository.deleteById(userId);
+    }
     // Convert User model into UserResponse DTO
     private UserResponse mapToResponse(User user) {
 

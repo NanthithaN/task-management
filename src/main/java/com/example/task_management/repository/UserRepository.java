@@ -21,4 +21,6 @@ public interface UserRepository {
     List<User> findByActiveTrue();
 
     boolean existsByUserIdAndActiveTrue(Long userId);
+
+    boolean existsByUserIdAndActiveFalse(Long userId);
 }
