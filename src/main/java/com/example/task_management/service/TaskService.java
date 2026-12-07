@@ -13,7 +13,9 @@ import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
 
 import com.example.task_management.exception.ResourceNotFoundException;
-
+import com.example.task_management.dto.TaskPatchRequest;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
@@ -176,6 +178,37 @@ public class TaskService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "User not found with id: " + userId
                 ));
+    }
+    @Transactional
+    public TaskResponse patchTask(
+            Long taskId,
+            TaskPatchRequest request) {
+
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Task not found"));
+
+        if (request.getTitle() != null) {
+            task.setTitle(request.getTitle());
+        }
+
+        if (request.getDescription() != null) {
+            task.setDescription(request.getDescription());
+        }
+
+        if (request.getStatus() != null) {
+            task.setStatus(request.getStatus());
+        }
+
+        if (request.getPriority() != null) {
+            task.setPriority(request.getPriority());
+        }
+
+        task.setUpdatedAt(LocalDateTime.now());
+
+        Task updatedTask = taskRepository.save(task);
+
+        return mapToResponse(updatedTask);
     }
 
     private TaskResponse mapToResponse(Task task) {

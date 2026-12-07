@@ -5,7 +5,7 @@ import com.example.task_management.dto.TaskResponse;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.service.TaskService;
-
+import com.example.task_management.dto.TaskPatchRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -58,6 +58,15 @@ public class TaskController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<TaskResponse> patchTask(
+            @PathVariable Long id,
+            @RequestBody TaskPatchRequest request) {
+
+        TaskResponse response = taskService.patchTask(id, request);
+
+        return ResponseEntity.ok(response);
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(
             @PathVariable Long id) {
