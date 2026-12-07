@@ -11,14 +11,13 @@ import com.example.task_management.model.User;
 
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
-
+import com.example.task_management.exception.BusinessRuleException;
 import com.example.task_management.exception.ResourceNotFoundException;
 import com.example.task_management.dto.TaskPatchRequest;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
+
 import java.util.List;
 
 @Service
@@ -46,6 +45,12 @@ public class TaskService {
 
         User assignedTo = findUserOrThrow(request.getAssignedTo());
         User assignedBy = findUserOrThrow(request.getAssignedBy());
+
+        if (!assignedTo.isActive()) {
+            throw new BusinessRuleException(
+                    "Cannot assign a task to an inactive user"
+            );
+        }
 
         task.setAssignedTo(assignedTo);
         task.setAssignedBy(assignedBy);
@@ -93,6 +98,12 @@ public class TaskService {
 
         User assignedTo = findUserOrThrow(request.getAssignedTo());
         User assignedBy = findUserOrThrow(request.getAssignedBy());
+
+        if (!assignedTo.isActive()) {
+            throw new BusinessRuleException(
+                    "Cannot assign a task to an inactive user"
+            );
+        }
 
         task.setAssignedTo(assignedTo);
         task.setAssignedBy(assignedBy);
@@ -204,6 +215,18 @@ public class TaskService {
             task.setPriority(request.getPriority());
         }
 
+        if (request.getAssignedTo() != null) {
+
+            User assignedTo = findUserOrThrow(request.getAssignedTo());
+
+            if (!assignedTo.isActive()) {
+                throw new BusinessRuleException(
+                        "Cannot assign a task to an inactive user"
+                );
+            }
+
+            task.setAssignedTo(assignedTo);
+        }
         task.setUpdatedAt(LocalDateTime.now());
 
         Task updatedTask = taskRepository.save(task);

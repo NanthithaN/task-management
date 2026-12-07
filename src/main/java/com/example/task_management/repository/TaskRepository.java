@@ -28,4 +28,9 @@ public interface TaskRepository {
     boolean existsByAssignedTo(Long userId);
 
     boolean existsByAssignedBy(Long userId);
+
+    boolean existsByAssignedTo_UserIdAndStatusIn(
+            Long userId,
+            List<TaskStatus> statuses
+    );
 }

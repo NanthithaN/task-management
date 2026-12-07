@@ -23,4 +23,8 @@ public interface SpringDataTaskRepository
     boolean existsByAssignedTo_UserId(Long userId);
 
     boolean existsByAssignedBy_UserId(Long userId);
+
+    boolean existsByAssignedTo_UserIdAndStatusIn(
+            Long userId,
+            List<TaskStatus> statuses);
 }

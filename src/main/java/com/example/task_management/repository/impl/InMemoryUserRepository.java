@@ -61,6 +61,21 @@ public class InMemoryUserRepository implements UserRepository {
                 .anyMatch(user -> user.getEmail().equalsIgnoreCase(email));
     }
 
+
+    @Override
+    public synchronized List<User> findByActiveTrue() {
+        return users.stream()
+                .filter(User::isActive)
+                .toList();
+    }
+    @Override
+    public synchronized boolean existsByUserIdAndActiveTrue(Long userId) {
+        return users.stream()
+                .anyMatch(user ->
+                        user.getUserId().equals(userId) && user.isActive()
+                );
+    }
+
     @Override
     public synchronized boolean deleteById(Long userId) {
         return users.removeIf(user -> user.getUserId().equals(userId));

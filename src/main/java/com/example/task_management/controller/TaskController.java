@@ -96,7 +96,7 @@ public class TaskController {
         return ResponseEntity.ok(tasks);
     }
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/assigned-to/{userId}")
     public ResponseEntity<List<TaskResponse>> getTasksByAssignedTo(
             @PathVariable Long userId) {
 
@@ -106,7 +106,7 @@ public class TaskController {
         return ResponseEntity.ok(tasks);
     }
 
-    @GetMapping("/created-by/{userId}")
+    @GetMapping("/assigned-by/{userId}")
     public ResponseEntity<List<TaskResponse>> getTasksByAssignedBy(
             @PathVariable Long userId) {
 

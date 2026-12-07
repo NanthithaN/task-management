@@ -1,6 +1,7 @@
 package com.example.task_management.dto;
 
 import jakarta.validation.constraints.*;
+
 public class UserRequest {
 
     @NotBlank(message = "Username is required")
@@ -12,7 +13,11 @@ public class UserRequest {
     private String email;
 
     @NotBlank(message = "Password is required")
-    @Size(min = 10,message = "Password must contain atleast 10 characters")
+    @Size(min = 10, message = "Password must contain at least 10 characters")
+    @Pattern(
+            regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]+$",
+            message = "Password must contain at least one letter, one number, and one special character (@$!%*?&)"
+    )
     private String password;
 
     public UserRequest(){}

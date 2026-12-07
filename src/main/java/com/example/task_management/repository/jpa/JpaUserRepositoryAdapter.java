@@ -55,4 +55,13 @@ public class JpaUserRepositoryAdapter implements UserRepository {
         jpaRepository.deleteById(userId);
         return true;
     }
+
+    @Override
+    public List<User> findByActiveTrue() {
+        return jpaRepository.findByActiveTrue();
+    }
+    @Override
+    public boolean existsByUserIdAndActiveTrue(Long userId) {
+        return jpaRepository.existsByUserIdAndActiveTrue(userId);
+    }
 }

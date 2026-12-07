@@ -3,6 +3,7 @@ package com.example.task_management.service;
 import com.example.task_management.dto.UserRequest;
 import com.example.task_management.dto.UserResponse;
 import com.example.task_management.exception.BusinessRuleException;
+import com.example.task_management.model.TaskStatus;
 import com.example.task_management.model.User;
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
@@ -115,29 +116,28 @@ public class UserService {
     @Transactional
     public void deleteUser(Long userId) {
 
-        // Check whether user exists
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "User not found with id: " + userId
-                        ));
+                        new ResourceNotFoundException("User not found"));
 
-        // Check whether user is assigned to tasks
-        boolean isAssigned =
-                taskRepository.existsByAssignedTo(userId);
+        if (!user.isActive()) {
+            throw new BusinessRuleException("User is already inactive");
+        }
 
-        // Check whether user assigned tasks to others
-        boolean hasCreatedTasks =
-                taskRepository.existsByAssignedBy(userId);
+        boolean hasActiveTasks =
+                taskRepository.existsByAssignedTo_UserIdAndStatusIn(
+                        userId,
+                        List.of(TaskStatus.PENDING, TaskStatus.IN_PROGRESS)
+                );
 
-        if (isAssigned || hasCreatedTasks) {
-
+        if (hasActiveTasks) {
             throw new BusinessRuleException(
-                    "User cannot be deleted because they are associated with existing tasks. Reassign the tasks first."
+                    "Cannot deactivate user. Reassign or complete their pending and in-progress tasks first."
             );
         }
 
-        userRepository.deleteById(userId);
+        user.setActive(false);
+        userRepository.save(user);
     }
 
     // Convert User model into UserResponse DTO

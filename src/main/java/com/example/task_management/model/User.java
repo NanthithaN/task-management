@@ -18,6 +18,8 @@ public class User {
     private String email;
     private String password;
     private LocalDateTime regDate;
+    @Column(nullable = false)
+    private boolean active = true;
 
     @OneToMany(mappedBy = "assignedTo")
     private List<Task> assignedTasks = new ArrayList<>();
@@ -78,4 +80,11 @@ public class User {
         this.regDate = regDate;
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
 }

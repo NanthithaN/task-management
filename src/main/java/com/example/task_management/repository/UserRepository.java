@@ -17,4 +17,8 @@ public interface UserRepository {
     boolean existsByEmail(String email);
 
     boolean deleteById(Long userId);
+
+    List<User> findByActiveTrue();
+
+    boolean existsByUserIdAndActiveTrue(Long userId);
 }
