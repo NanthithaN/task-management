@@ -10,7 +10,7 @@ import com.example.task_management.exception.ResourceNotFoundException;
 import com.example.task_management.exception.DuplicateResourceException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -31,6 +31,7 @@ public class UserService {
         this.taskRepository=taskRepository;
     }
 
+    @Transactional
     public UserResponse createUser(UserRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
@@ -83,6 +84,7 @@ public class UserService {
         return mapToResponse(user);
     }
 
+    @Transactional
     public UserResponse updateUser(Long userId, UserRequest request) {
 
         User user = userRepository.findById(userId)
@@ -110,6 +112,7 @@ public class UserService {
         return mapToResponse(updatedUser);
     }
 
+    @Transactional
     public void deleteUser(Long userId) {
 
         // Check whether user exists

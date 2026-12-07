@@ -15,7 +15,7 @@ import com.example.task_management.repository.UserRepository;
 import com.example.task_management.exception.ResourceNotFoundException;
 
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -33,6 +33,7 @@ public class TaskService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public TaskResponse createTask(TaskRequest request) {
 
         Task task = new Task();
@@ -76,6 +77,7 @@ public class TaskService {
         return mapToResponse(task);
     }
 
+    @Transactional
     public TaskResponse updateTask(Long taskId, TaskRequest request) {
 
         Task task = taskRepository.findById(taskId)
@@ -103,6 +105,7 @@ public class TaskService {
         return mapToResponse(updatedTask);
     }
 
+    @Transactional
     public void deleteTask(Long taskId) {
 
         boolean deleted = taskRepository.deleteById(taskId);
@@ -113,7 +116,6 @@ public class TaskService {
             );
         }
     }
-
     public List<TaskResponse> getTasksByStatus(TaskStatus status) {
 
         return taskRepository.findByStatus(status)
