@@ -9,7 +9,7 @@ import com.example.task_management.model.TaskStatus;
 
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.example.task_management.model.User;
 
 import org.springframework.stereotype.Service;
@@ -55,6 +55,7 @@ public class TaskService {
         return mapToResponse(savedTask);
     }
 
+    @Transactional
     public List<TaskResponse> getAllTasks() {
 
         return taskRepository.findAll()
@@ -63,6 +64,7 @@ public class TaskService {
                 .toList();
     }
 
+    @Transactional
     public TaskResponse getTaskById(Long taskId) {
 
         Task task = taskRepository.findById(taskId)
@@ -72,6 +74,7 @@ public class TaskService {
         return mapToResponse(task);
     }
 
+    @Transactional
     public TaskResponse updateTask(Long taskId, TaskRequest request) {
 
         Task task = taskRepository.findById(taskId)
@@ -97,6 +100,7 @@ public class TaskService {
         return mapToResponse(updatedTask);
     }
 
+    @Transactional
     public void deleteTask(Long taskId) {
 
         boolean deleted = taskRepository.deleteById(taskId);
@@ -106,6 +110,7 @@ public class TaskService {
         }
     }
 
+    @Transactional
     public List<TaskResponse> getTasksByStatus(TaskStatus status) {
 
         return taskRepository.findByStatus(status)
@@ -114,6 +119,7 @@ public class TaskService {
                 .toList();
     }
 
+    @Transactional
     public List<TaskResponse> getTasksByPriority(TaskPriority priority) {
 
         return taskRepository.findByPriority(priority)
@@ -122,6 +128,7 @@ public class TaskService {
                 .toList();
     }
 
+    @Transactional
     public List<TaskResponse> getTasksByAssignedTo(Long userId) {
 
         checkUserExists(userId);
@@ -132,6 +139,7 @@ public class TaskService {
                 .toList();
     }
 
+    @Transactional
     public List<TaskResponse> getTasksByAssignedBy(Long userId) {
 
         checkUserExists(userId);
@@ -143,6 +151,7 @@ public class TaskService {
     }
 
     // Search tasks using multiple filters
+    @Transactional
     public List<TaskResponse> searchTasks(
             TaskStatus status,
             TaskPriority priority,
@@ -161,12 +170,14 @@ public class TaskService {
                 .toList();
     }
 
+    @Transactional
     private void validateUsers(Long assignedTo, Long assignedBy) {
 
         checkUserExists(assignedTo);
         checkUserExists(assignedBy);
     }
 
+    @Transactional
     private void checkUserExists(Long userId) {
 
         userRepository.findById(userId)
