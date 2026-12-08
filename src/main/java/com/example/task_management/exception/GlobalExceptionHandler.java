@@ -1,7 +1,7 @@
 package com.example.task_management.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintViolationException;
+
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -113,35 +112,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    //Missing required query parameter - 400
-    @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<ApiErrorResponse> handleMissingParameter(
-            MissingServletRequestParameterException ex,
-            HttpServletRequest request) {
-
-        log.warn("Missing request parameter: {}", ex.getParameterName());
-
-        return buildResponse(
-                HttpStatus.BAD_REQUEST,
-                "Required parameter is missing: " + ex.getParameterName(),
-                request
-        );
-    }
-
-    //Constraint validation errors - 400
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
-            ConstraintViolationException ex,
-            HttpServletRequest request) {
-
-        log.warn("Constraint validation failed: {}", ex.getMessage());
-
-        return buildResponse(
-                HttpStatus.BAD_REQUEST,
-                "One or more request values are invalid.",
-                request
-        );
-    }
 
     //Unexpected errors - 500
     @ExceptionHandler(Exception.class)
