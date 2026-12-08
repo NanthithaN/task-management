@@ -59,9 +59,11 @@ Tasks can be searched using the following optional filters:
 
 Multiple filters can be combined in a single request.
 
-### Soft Deletion
+### User Deletion (Soft Deletion and Permanent Deletion)
 
-The application uses soft deletion for users instead of physically removing their database records.
+The application supports both soft deletion and permanent deletion to preserve task history and maintain referential integrity.
+
+**Soft Deletion**
 
 When a user is deactivated:
 
@@ -71,7 +73,18 @@ When a user is deactivated:
 - Historical completed tasks remain associated with the original user.
 - They cannot receive new task assignments.
 
-A user cannot be deactivated if they have tasks assigned to them with NOT_STARTED or IN_PROGRESS status. Those tasks must first be completed or reassigned.
+A user cannot be deactivated if they have tasks assigned to them with `NOT_STARTED` or `IN_PROGRESS` status. Those tasks must first be completed or reassigned.
+
+**Permanent Deletion**
+
+Permanent deletion physically removes a user record from the database. To prevent broken foreign-key relationships and preserve task history, the application enforces the following conditions:
+
+- The user must already be inactive (`active = false`).
+- The user must not be referenced by any task as either the assignee (`assignedTo`) or the assigner (`assignedBy`).
+- If any task references the user, permanent deletion is rejected with a business-rule error.
+- Only when these conditions are satisfied is the user record physically deleted.
+
+This two-step deletion approach preserves historical task information while allowing permanent removal only when it is safe to do so.
 
 ---
 
@@ -376,7 +389,6 @@ A GlobalExceptionHandler handles application exceptions and returns structured e
 | MethodArgumentNotValidException         | 400         | Invalid request DTO                   |
 | HttpMessageNotReadableException         | 400         | Invalid JSON or enum value            |
 | MethodArgumentTypeMismatchException     | 400         | Invalid path or query parameter type  |
-| MissingServletRequestParameterException | 400         | Required request parameter is missing |
 | Generic Exception                       | 500         | Unexpected server-side errors         |
 
 Error responses include details such as timestamp, HTTP status, message, and request path.
@@ -613,3 +625,10 @@ Through this project, the following concepts are practiced:
 - Soft deletion and referential integrity.
 - Optional multi-criteria filtering.
 - Repository abstraction and multiple persistence implementations.
+
+---
+
+## 17. Document
+
+It contains screenshots of postman testing.
+https://docs.google.com/document/d/1nmQReahfIO_sNCW_Vt6LqlJf3t0L7fwThUAIAVwRn_0/edit?usp=sharing
