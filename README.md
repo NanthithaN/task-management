@@ -587,10 +587,9 @@ The following scenarios can be used to verify application behavior:
 | Update selected fields using PATCH            | Only supplied fields updated    |
 | Search tasks using multiple filters           | Matching tasks returned         |
 | Deactivate a user with completed tasks only   | User marked inactive            |
-| Deactivate a user with pending tasks          | 409 Conflict                    |
+| Deactivate a user with not started tasks      | 409 Conflict                    |
 | Deactivate a user with in-progress tasks      | 409 Conflict                    |
 | Assign a task to an inactive user             | 409 Conflict                    |
-| Retrieve historical tasks of an inactive user | Original task records preserved |
 
 ---
 
@@ -601,9 +600,6 @@ Potential enhancements for future versions include:
 - Implement pagination for task and user retrieval.
 - Move multi-filter search from Java-side filtering to database-level dynamic queries using JPA Specifications.
 - Add database indexes for frequently searched columns.
-- Implement authentication and role-based authorization.
-- Add task assignment history and audit logging.
-- Introduce task comments and project management features.
 
 ---
 
