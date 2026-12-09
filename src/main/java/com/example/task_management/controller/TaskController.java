@@ -1,18 +1,25 @@
+
 package com.example.task_management.controller;
 
 import com.example.task_management.dto.TaskRequest;
 import com.example.task_management.dto.TaskResponse;
+import com.example.task_management.dto.TaskPatchRequest;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.service.TaskService;
-import com.example.task_management.dto.TaskPatchRequest;
+
 import jakarta.validation.Valid;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -20,9 +27,57 @@ public class TaskController {
 
     private final TaskService taskService;
 
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "createdAt",
+            "updatedAt",
+            "dueDate",
+            "priority",
+            "status",
+            "title"
+    );
+
     public TaskController(TaskService taskService) {
         this.taskService = taskService;
     }
+
+    // Common pagination and sorting configuration
+    private Pageable createPageable(
+            int page,
+            int size,
+            String sortBy,
+            String direction) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException(
+                    "Page number cannot be negative");
+        }
+
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException(
+                    "Page size must be between 1 and 100");
+        }
+
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sort field: " + sortBy);
+        }
+
+        Sort.Direction sortDirection;
+
+        try {
+            sortDirection = Sort.Direction.fromString(direction);
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException(
+                    "Direction must be either ASC or DESC");
+        }
+
+        return PageRequest.of(
+                page,
+                size,
+                Sort.by(sortDirection, sortBy)
+        );
+    }
+
     @PostMapping
     public ResponseEntity<TaskResponse> createTask(
             @Valid @RequestBody TaskRequest request) {
@@ -31,21 +86,27 @@ public class TaskController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    // Get all tasks with pagination and sorting
     @GetMapping
-    public ResponseEntity<List<TaskResponse>> getAllTasks() {
+    public ResponseEntity<Page<TaskResponse>> getAllTasks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks = taskService.getAllTasks();
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.getAllTasks(pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<TaskResponse> getTaskById(
             @PathVariable Long id) {
 
-        TaskResponse response = taskService.getTaskById(id);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(taskService.getTaskById(id));
     }
 
     @PutMapping("/{id}")
@@ -53,20 +114,19 @@ public class TaskController {
             @PathVariable Long id,
             @Valid @RequestBody TaskRequest request) {
 
-        TaskResponse response = taskService.updateTask(id, request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                taskService.updateTask(id, request));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<TaskResponse> patchTask(
             @PathVariable Long id,
-            @RequestBody TaskPatchRequest request) {
+            @Valid @RequestBody TaskPatchRequest request) {
 
-        TaskResponse response = taskService.patchTask(id, request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                taskService.patchTask(id, request));
     }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(
             @PathVariable Long id) {
@@ -76,55 +136,86 @@ public class TaskController {
         return ResponseEntity.noContent().build();
     }
 
+    // Filter by status
     @GetMapping("/status/{status}")
-    public ResponseEntity<List<TaskResponse>> getTasksByStatus(
-            @PathVariable TaskStatus status) {
+    public ResponseEntity<Page<TaskResponse>> getTasksByStatus(
+            @PathVariable TaskStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks =
-                taskService.getTasksByStatus(status);
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.getTasksByStatus(status, pageable));
     }
 
+    // Filter by priority
     @GetMapping("/priority/{priority}")
-    public ResponseEntity<List<TaskResponse>> getTasksByPriority(
-            @PathVariable TaskPriority priority) {
+    public ResponseEntity<Page<TaskResponse>> getTasksByPriority(
+            @PathVariable TaskPriority priority,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks =
-                taskService.getTasksByPriority(priority);
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.getTasksByPriority(priority, pageable));
     }
 
+    // Filter by assigned user
     @GetMapping("/assigned-to/{userId}")
-    public ResponseEntity<List<TaskResponse>> getTasksByAssignedTo(
-            @PathVariable Long userId) {
+    public ResponseEntity<Page<TaskResponse>> getTasksByAssignedTo(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks =
-                taskService.getTasksByAssignedTo(userId);
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.getTasksByAssignedTo(userId, pageable));
     }
 
+    // Filter by assigning user
     @GetMapping("/assigned-by/{userId}")
-    public ResponseEntity<List<TaskResponse>> getTasksByAssignedBy(
-            @PathVariable Long userId) {
+    public ResponseEntity<Page<TaskResponse>> getTasksByAssignedBy(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks =
-                taskService.getTasksByAssignedBy(userId);
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.getTasksByAssignedBy(userId, pageable));
     }
 
+    // Search using optional filters
     @GetMapping("/search")
-    public ResponseEntity<List<TaskResponse>> searchTasks(
+    public ResponseEntity<Page<TaskResponse>> searchTasks(
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) TaskPriority priority,
-            @RequestParam(required = false) Long assignedTo) {
+            @RequestParam(required = false) Long assignedTo,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
 
-        List<TaskResponse> tasks =
-                taskService.searchTasks(status, priority, assignedTo);
+        Pageable pageable = createPageable(
+                page, size, sortBy, direction);
 
-        return ResponseEntity.ok(tasks);
+        return ResponseEntity.ok(
+                taskService.searchTasks(
+                        status, priority, assignedTo, pageable));
     }
 }

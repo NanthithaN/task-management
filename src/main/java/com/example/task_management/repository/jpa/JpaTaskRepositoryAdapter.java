@@ -6,14 +6,14 @@ import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.repository.TaskRepository;
 
-import org.springframework.context.annotation.Profile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-@Profile("postgres")
 public class JpaTaskRepositoryAdapter implements TaskRepository {
 
     private final SpringDataTaskRepository jpaRepository;
@@ -29,8 +29,8 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
     }
 
     @Override
-    public List<Task> findAll() {
-        return jpaRepository.findAll();
+    public Page<Task> findAll(Pageable pageable) {
+        return jpaRepository.findAll(pageable);
     }
 
     @Override
@@ -39,28 +39,33 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
     }
 
     @Override
-    public List<Task> findByAssignedTo(Long userId) {
-        return jpaRepository.findByAssignedTo_UserId(userId);
+    public Page<Task> findByAssignedTo(
+            Long userId, Pageable pageable) {
+        return jpaRepository.findByAssignedTo_UserId(
+                userId, pageable);
     }
 
     @Override
-    public List<Task> findByAssignedBy(Long userId) {
-        return jpaRepository.findByAssignedBy_UserId(userId);
+    public Page<Task> findByAssignedBy(
+            Long userId, Pageable pageable) {
+        return jpaRepository.findByAssignedBy_UserId(
+                userId, pageable);
     }
 
     @Override
-    public List<Task> findByStatus(TaskStatus status) {
-        return jpaRepository.findByStatus(status);
+    public Page<Task> findByStatus(
+            TaskStatus status, Pageable pageable) {
+        return jpaRepository.findByStatus(status, pageable);
     }
 
     @Override
-    public List<Task> findByPriority(TaskPriority priority) {
-        return jpaRepository.findByPriority(priority);
+    public Page<Task> findByPriority(
+            TaskPriority priority, Pageable pageable) {
+        return jpaRepository.findByPriority(priority, pageable);
     }
 
     @Override
     public boolean deleteById(Long taskId) {
-
         if (!jpaRepository.existsById(taskId)) {
             return false;
         }
@@ -85,14 +90,25 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
             List<TaskStatus> statuses) {
 
         return jpaRepository
-                .existsByAssignedTo_UserIdAndStatusIn(userId, statuses);
+                .existsByAssignedTo_UserIdAndStatusIn(
+                        userId, statuses);
     }
 
     @Override
     public boolean existsByAssignedToOrAssignedBy(Long userId) {
         return jpaRepository
                 .existsByAssignedTo_UserIdOrAssignedBy_UserId(
-                        userId, userId
-                );
+                        userId, userId);
+    }
+
+    @Override
+    public Page<Task> searchTasks(
+            TaskStatus status,
+            TaskPriority priority,
+            Long assignedTo,
+            Pageable pageable) {
+
+        return jpaRepository.searchTasks(
+                status, priority, assignedTo, pageable);
     }
 }

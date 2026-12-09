@@ -50,7 +50,6 @@ public class UserService {
                 passwordEncoder.encode(request.getPassword())
         );
 
-        user.setRegDate(LocalDateTime.now());
 
         User savedUser = userRepository.save(user);
 

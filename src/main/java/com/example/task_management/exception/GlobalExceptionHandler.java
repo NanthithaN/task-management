@@ -112,6 +112,20 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // Invalid pagination and sorting parameters - 400
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiErrorResponse> handleIllegalArgument(
+            IllegalArgumentException ex,
+            HttpServletRequest request) {
+
+        log.warn("Invalid request parameter: {}", ex.getMessage());
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                request
+        );
+    }
 
     //Unexpected errors - 500
     @ExceptionHandler(Exception.class)

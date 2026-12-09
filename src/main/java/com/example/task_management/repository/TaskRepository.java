@@ -1,8 +1,12 @@
+
 package com.example.task_management.repository;
 
 import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,17 +15,17 @@ public interface TaskRepository {
 
     Task save(Task task);
 
-    List<Task> findAll();
+    Page<Task> findAll(Pageable pageable);
 
     Optional<Task> findById(Long taskId);
 
-    List<Task> findByAssignedTo(Long userId);
+    Page<Task> findByAssignedTo(Long userId, Pageable pageable);
 
-    List<Task> findByAssignedBy(Long userId);
+    Page<Task> findByAssignedBy(Long userId, Pageable pageable);
 
-    List<Task> findByStatus(TaskStatus status);
+    Page<Task> findByStatus(TaskStatus status, Pageable pageable);
 
-    List<Task> findByPriority(TaskPriority priority);
+    Page<Task> findByPriority(TaskPriority priority, Pageable pageable);
 
     boolean deleteById(Long taskId);
 
@@ -33,5 +37,13 @@ public interface TaskRepository {
             Long userId,
             List<TaskStatus> statuses
     );
+
     boolean existsByAssignedToOrAssignedBy(Long userId);
+
+    Page<Task> searchTasks(
+            TaskStatus status,
+            TaskPriority priority,
+            Long assignedTo,
+            Pageable pageable
+    );
 }

@@ -17,6 +17,9 @@ import com.example.task_management.dto.TaskPatchRequest;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -58,22 +61,17 @@ public class TaskService {
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
 
-        task.setCreatedAt(LocalDateTime.now());
-        task.setUpdatedAt(LocalDateTime.now());
-
         Task savedTask = taskRepository.save(task);
 
         return mapToResponse(savedTask);
     }
 
-    public List<TaskResponse> getAllTasks() {
-
-        return taskRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> getAllTasks(Pageable pageable) {
+        return taskRepository.findAll(pageable)
+                .map(this::mapToResponse);
     }
-
+    @Transactional(readOnly = true)
     public TaskResponse getTaskById(Long taskId) {
 
         Task task = taskRepository.findById(taskId)
@@ -111,8 +109,6 @@ public class TaskService {
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
 
-        task.setUpdatedAt(LocalDateTime.now());
-
         Task updatedTask = taskRepository.save(task);
 
         return mapToResponse(updatedTask);
@@ -129,58 +125,56 @@ public class TaskService {
             );
         }
     }
-    public List<TaskResponse> getTasksByStatus(TaskStatus status) {
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> getTasksByStatus(
+            TaskStatus status, Pageable pageable) {
 
-        return taskRepository.findByStatus(status)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return taskRepository.findByStatus(status, pageable)
+                .map(this::mapToResponse);
     }
 
-    public List<TaskResponse> getTasksByPriority(TaskPriority priority) {
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> getTasksByPriority(
+            TaskPriority priority, Pageable pageable) {
 
-        return taskRepository.findByPriority(priority)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return taskRepository.findByPriority(priority, pageable)
+                .map(this::mapToResponse);
     }
 
-    public List<TaskResponse> getTasksByAssignedTo(Long userId) {
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> getTasksByAssignedTo(
+            Long userId, Pageable pageable) {
 
         findUserOrThrow(userId);
 
-        return taskRepository.findByAssignedTo(userId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return taskRepository.findByAssignedTo(userId, pageable)
+                .map(this::mapToResponse);
     }
 
-    public List<TaskResponse> getTasksByAssignedBy(Long userId) {
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> getTasksByAssignedBy(
+            Long userId, Pageable pageable) {
 
         findUserOrThrow(userId);
 
-        return taskRepository.findByAssignedBy(userId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return taskRepository.findByAssignedBy(userId, pageable)
+                .map(this::mapToResponse);
     }
 
-    public List<TaskResponse> searchTasks(
+    @Transactional(readOnly = true)
+    public Page<TaskResponse> searchTasks(
             TaskStatus status,
             TaskPriority priority,
-            Long assignedTo) {
+            Long assignedTo,
+            Pageable pageable) {
 
-        return taskRepository.findAll()
-                .stream()
-                .filter(task ->
-                        status == null || task.getStatus() == status)
-                .filter(task ->
-                        priority == null || task.getPriority() == priority)
-                .filter(task ->
-                        assignedTo == null ||
-                                task.getAssignedTo().getUserId().equals(assignedTo))
-                .map(this::mapToResponse)
-                .toList();
+        if (assignedTo != null) {
+            findUserOrThrow(assignedTo);
+        }
+
+        return taskRepository.searchTasks(
+                        status, priority, assignedTo, pageable)
+                .map(this::mapToResponse);
     }
 
     private User findUserOrThrow(Long userId) {
@@ -227,7 +221,6 @@ public class TaskService {
 
             task.setAssignedTo(assignedTo);
         }
-        task.setUpdatedAt(LocalDateTime.now());
 
         Task updatedTask = taskRepository.save(task);
 
