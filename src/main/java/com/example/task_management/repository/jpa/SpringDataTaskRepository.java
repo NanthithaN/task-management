@@ -5,20 +5,37 @@ import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface SpringDataTaskRepository
         extends JpaRepository<Task, Long> {
 
-    List<Task> findByAssignedTo_UserId(Long userId);
+    Page<Task> findByAssignedTo_UserId(
+            Long userId,
+            Pageable pageable
+    );
 
-    List<Task> findByAssignedBy_UserId(Long userId);
+    Page<Task> findByAssignedBy_UserId(
+            Long userId,
+            Pageable pageable
+    );
 
-    List<Task> findByStatus(TaskStatus status);
+    Page<Task> findByStatus(
+            TaskStatus status,
+            Pageable pageable
+    );
 
-    List<Task> findByPriority(TaskPriority priority);
+    Page<Task> findByPriority(
+            TaskPriority priority,
+            Pageable pageable
+    );
 
     boolean existsByAssignedTo_UserId(Long userId);
 
@@ -26,10 +43,24 @@ public interface SpringDataTaskRepository
 
     boolean existsByAssignedTo_UserIdAndStatusIn(
             Long userId,
-            List<TaskStatus> statuses);
+            List<TaskStatus> statuses
+    );
 
     boolean existsByAssignedTo_UserIdOrAssignedBy_UserId(
             Long assignedToId,
             Long assignedById
+    );
+
+    @Query("""
+    SELECT t FROM Task t
+    WHERE (:status IS NULL OR t.status = :status)
+    AND (:priority IS NULL OR t.priority = :priority)
+    AND (:assignedTo IS NULL OR t.assignedTo.userId = :assignedTo)
+    """)
+    Page<Task> searchTasks(
+            @Param("status") TaskStatus status,
+            @Param("priority") TaskPriority priority,
+            @Param("assignedTo") Long assignedTo,
+            Pageable pageable
     );
 }
