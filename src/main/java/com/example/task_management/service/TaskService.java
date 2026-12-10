@@ -1,42 +1,38 @@
 
 package com.example.task_management.service;
 
+import com.example.task_management.dto.TaskPatchRequest;
 import com.example.task_management.dto.TaskRequest;
 import com.example.task_management.dto.TaskResponse;
-
+import com.example.task_management.exception.BusinessRuleException;
+import com.example.task_management.exception.ResourceNotFoundException;
 import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.model.User;
-
 import com.example.task_management.repository.TaskRepository;
-import com.example.task_management.repository.UserRepository;
-import com.example.task_management.exception.BusinessRuleException;
-import com.example.task_management.exception.ResourceNotFoundException;
-import com.example.task_management.dto.TaskPatchRequest;
-import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
-import org.springframework.stereotype.Service;
+import com.example.task_management.repository.UserLookupRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class TaskService {
 
     private final TaskRepository taskRepository;
-    private final UserRepository userRepository;
+    private final UserLookupRepository userLookupRepository;
 
     public TaskService(
             TaskRepository taskRepository,
-            UserRepository userRepository) {
-
+            UserLookupRepository userLookupRepository
+    ) {
         this.taskRepository = taskRepository;
-        this.userRepository = userRepository;
+        this.userLookupRepository = userLookupRepository;
     }
 
+    // Create a new task
     @Transactional
     public TaskResponse createTask(TaskRequest request) {
 
@@ -49,15 +45,10 @@ public class TaskService {
         User assignedTo = findUserOrThrow(request.getAssignedTo());
         User assignedBy = findUserOrThrow(request.getAssignedBy());
 
-        if (!assignedTo.isActive()) {
-            throw new BusinessRuleException(
-                    "Cannot assign a task to an inactive user"
-            );
-        }
+        validateAssignee(assignedTo);
 
         task.setAssignedTo(assignedTo);
         task.setAssignedBy(assignedBy);
-
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
 
@@ -66,29 +57,31 @@ public class TaskService {
         return mapToResponse(savedTask);
     }
 
+    // Get all tasks with pagination
     @Transactional(readOnly = true)
     public Page<TaskResponse> getAllTasks(Pageable pageable) {
+
         return taskRepository.findAll(pageable)
                 .map(this::mapToResponse);
     }
+
+    // Get task by ID
     @Transactional(readOnly = true)
     public TaskResponse getTaskById(Long taskId) {
 
-        Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Task not found with id: " + taskId
-                ));
+        Task task = findTaskOrThrow(taskId);
 
         return mapToResponse(task);
     }
 
+    // Update an existing task
     @Transactional
-    public TaskResponse updateTask(Long taskId, TaskRequest request) {
+    public TaskResponse updateTask(
+            Long taskId,
+            TaskRequest request
+    ) {
 
-        Task task = taskRepository.findById(taskId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Task not found with id: " + taskId
-                ));
+        Task task = findTaskOrThrow(taskId);
 
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
@@ -97,15 +90,10 @@ public class TaskService {
         User assignedTo = findUserOrThrow(request.getAssignedTo());
         User assignedBy = findUserOrThrow(request.getAssignedBy());
 
-        if (!assignedTo.isActive()) {
-            throw new BusinessRuleException(
-                    "Cannot assign a task to an inactive user"
-            );
-        }
+        validateAssignee(assignedTo);
 
         task.setAssignedTo(assignedTo);
         task.setAssignedBy(assignedBy);
-
         task.setPriority(request.getPriority());
         task.setStatus(request.getStatus());
 
@@ -114,6 +102,7 @@ public class TaskService {
         return mapToResponse(updatedTask);
     }
 
+    // Delete task
     @Transactional
     public void deleteTask(Long taskId) {
 
@@ -125,25 +114,35 @@ public class TaskService {
             );
         }
     }
+
+    // Get tasks by status
     @Transactional(readOnly = true)
     public Page<TaskResponse> getTasksByStatus(
-            TaskStatus status, Pageable pageable) {
+            TaskStatus status,
+            Pageable pageable
+    ) {
 
         return taskRepository.findByStatus(status, pageable)
                 .map(this::mapToResponse);
     }
 
+    // Get tasks by priority
     @Transactional(readOnly = true)
     public Page<TaskResponse> getTasksByPriority(
-            TaskPriority priority, Pageable pageable) {
+            TaskPriority priority,
+            Pageable pageable
+    ) {
 
         return taskRepository.findByPriority(priority, pageable)
                 .map(this::mapToResponse);
     }
 
+    // Get tasks assigned to a particular user
     @Transactional(readOnly = true)
     public Page<TaskResponse> getTasksByAssignedTo(
-            Long userId, Pageable pageable) {
+            Long userId,
+            Pageable pageable
+    ) {
 
         findUserOrThrow(userId);
 
@@ -151,9 +150,12 @@ public class TaskService {
                 .map(this::mapToResponse);
     }
 
+    // Get tasks assigned by a particular user
     @Transactional(readOnly = true)
     public Page<TaskResponse> getTasksByAssignedBy(
-            Long userId, Pageable pageable) {
+            Long userId,
+            Pageable pageable
+    ) {
 
         findUserOrThrow(userId);
 
@@ -161,37 +163,36 @@ public class TaskService {
                 .map(this::mapToResponse);
     }
 
+    // Search tasks using optional filters
     @Transactional(readOnly = true)
     public Page<TaskResponse> searchTasks(
             TaskStatus status,
             TaskPriority priority,
             Long assignedTo,
-            Pageable pageable) {
+            Pageable pageable
+    ) {
 
         if (assignedTo != null) {
             findUserOrThrow(assignedTo);
         }
 
         return taskRepository.searchTasks(
-                        status, priority, assignedTo, pageable)
+                        status,
+                        priority,
+                        assignedTo,
+                        pageable
+                )
                 .map(this::mapToResponse);
     }
 
-    private User findUserOrThrow(Long userId) {
-
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with id: " + userId
-                ));
-    }
+    // Partially update a task
     @Transactional
     public TaskResponse patchTask(
             Long taskId,
-            TaskPatchRequest request) {
+            TaskPatchRequest request
+    ) {
 
-        Task task = taskRepository.findById(taskId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Task not found"));
+        Task task = findTaskOrThrow(taskId);
 
         if (request.getTitle() != null) {
             task.setTitle(request.getTitle());
@@ -211,13 +212,10 @@ public class TaskService {
 
         if (request.getAssignedTo() != null) {
 
-            User assignedTo = findUserOrThrow(request.getAssignedTo());
+            User assignedTo =
+                    findUserOrThrow(request.getAssignedTo());
 
-            if (!assignedTo.isActive()) {
-                throw new BusinessRuleException(
-                        "Cannot assign a task to an inactive user"
-                );
-            }
+            validateAssignee(assignedTo);
 
             task.setAssignedTo(assignedTo);
         }
@@ -227,6 +225,35 @@ public class TaskService {
         return mapToResponse(updatedTask);
     }
 
+    // Reusable task lookup
+    private Task findTaskOrThrow(Long taskId) {
+
+        return taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Task not found with id: " + taskId
+                ));
+    }
+
+    // Reusable user lookup
+    private User findUserOrThrow(Long userId) {
+
+        return userLookupRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + userId
+                ));
+    }
+
+    // Validate task assignee
+    private void validateAssignee(User assignedTo) {
+
+        if (!assignedTo.isActive()) {
+            throw new BusinessRuleException(
+                    "Cannot assign a task to an inactive user"
+            );
+        }
+    }
+
+    // Convert Task entity to TaskResponse DTO
     private TaskResponse mapToResponse(Task task) {
 
         TaskResponse response = new TaskResponse();
@@ -234,14 +261,11 @@ public class TaskService {
         response.setTaskId(task.getTaskId());
         response.setTitle(task.getTitle());
         response.setDescription(task.getDescription());
-
         response.setCreatedAt(task.getCreatedAt());
         response.setUpdatedAt(task.getUpdatedAt());
         response.setDueDate(task.getDueDate());
-
         response.setAssignedTo(task.getAssignedTo().getUserId());
         response.setAssignedBy(task.getAssignedBy().getUserId());
-
         response.setPriority(task.getPriority());
         response.setStatus(task.getStatus());
 

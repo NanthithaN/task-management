@@ -1,37 +1,39 @@
+
 package com.example.task_management.service;
 
 import com.example.task_management.dto.UserRequest;
 import com.example.task_management.dto.UserResponse;
 import com.example.task_management.exception.BusinessRuleException;
+import com.example.task_management.exception.DuplicateResourceException;
+import com.example.task_management.exception.ResourceNotFoundException;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.model.User;
-import com.example.task_management.repository.TaskRepository;
+import com.example.task_management.repository.UserTaskQueryRepository;
 import com.example.task_management.repository.UserRepository;
-import com.example.task_management.exception.ResourceNotFoundException;
-import com.example.task_management.exception.DuplicateResourceException;
-import org.springframework.stereotype.Service;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
+
 import java.util.List;
 
 @Service
 public class UserService {
-
     private final UserRepository userRepository;
+    private final UserTaskQueryRepository taskQueryRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TaskRepository taskRepository;
-    //Dependency injection
+
     public UserService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            TaskRepository taskRepository) {
-
+            UserTaskQueryRepository taskQueryRepository
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
-        this.taskRepository=taskRepository;
+        this.taskQueryRepository = taskQueryRepository;
     }
 
+    // Create a new user
     @Transactional
     public UserResponse createUser(UserRequest request) {
 
@@ -45,17 +47,17 @@ public class UserService {
 
         user.setUserName(request.getUserName());
         user.setEmail(request.getEmail());
-
         user.setPassword(
                 passwordEncoder.encode(request.getPassword())
         );
-
 
         User savedUser = userRepository.save(user);
 
         return mapToResponse(savedUser);
     }
 
+    // Get all users
+    @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
 
         return userRepository.findAll()
@@ -64,16 +66,17 @@ public class UserService {
                 .toList();
     }
 
+    // Get user by ID
+    @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with id: " + userId
-                ));
+        User user = findUserOrThrow(userId);
 
         return mapToResponse(user);
     }
 
+    // Get user by email
+    @Transactional(readOnly = true)
     public UserResponse getUserByEmail(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -84,13 +87,14 @@ public class UserService {
         return mapToResponse(user);
     }
 
+    // Update user
     @Transactional
-    public UserResponse updateUser(Long userId, UserRequest request) {
+    public UserResponse updateUser(
+            Long userId,
+            UserRequest request
+    ) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with id: " + userId
-                ));
+        User user = findUserOrThrow(userId);
 
         if (userRepository.existsByEmail(request.getEmail())
                 && !user.getEmail().equalsIgnoreCase(request.getEmail())) {
@@ -112,21 +116,25 @@ public class UserService {
         return mapToResponse(updatedUser);
     }
 
+    // Soft delete: deactivate user
     @Transactional
     public void deleteUser(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User user = findUserOrThrow(userId);
 
         if (!user.isActive()) {
-            throw new BusinessRuleException("User is already inactive");
+            throw new BusinessRuleException(
+                    "User is already inactive"
+            );
         }
 
         boolean hasActiveTasks =
-                taskRepository.existsByAssignedTo_UserIdAndStatusIn(
+                taskQueryRepository.existsByAssignedTo_UserIdAndStatusIn(
                         userId,
-                        List.of(TaskStatus.NOT_STARTED, TaskStatus.IN_PROGRESS)
+                        List.of(
+                                TaskStatus.NOT_STARTED,
+                                TaskStatus.IN_PROGRESS
+                        )
                 );
 
         if (hasActiveTasks) {
@@ -136,15 +144,15 @@ public class UserService {
         }
 
         user.setActive(false);
+
         userRepository.save(user);
     }
 
+    // Permanently delete an inactive user
     @Transactional
     public void permanentlyDeleteUser(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User user = findUserOrThrow(userId);
 
         if (user.isActive()) {
             throw new BusinessRuleException(
@@ -153,7 +161,7 @@ public class UserService {
         }
 
         boolean hasTasks =
-                taskRepository.existsByAssignedToOrAssignedBy(userId);
+                taskQueryRepository.existsByAssignedToOrAssignedBy(userId);
 
         if (hasTasks) {
             throw new BusinessRuleException(
@@ -163,7 +171,17 @@ public class UserService {
 
         userRepository.deleteById(userId);
     }
-    // Convert User model into UserResponse DTO
+
+    // Reusable user lookup
+    private User findUserOrThrow(Long userId) {
+
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "User not found with id: " + userId
+                ));
+    }
+
+    // Convert User entity to UserResponse DTO
     private UserResponse mapToResponse(User user) {
 
         return new UserResponse(
