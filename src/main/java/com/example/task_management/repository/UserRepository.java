@@ -1,16 +1,16 @@
+
 package com.example.task_management.repository;
 
 import com.example.task_management.model.User;
+
 import java.util.List;
 import java.util.Optional;
 
-public interface UserRepository {
+public interface UserRepository extends UserLookupRepository {
 
     User save(User user);
 
     List<User> findAll();
-
-    Optional<User> findById(Long userId);
 
     Optional<User> findByEmail(String email);
 
