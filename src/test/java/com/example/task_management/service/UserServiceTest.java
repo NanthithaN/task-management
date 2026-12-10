@@ -426,4 +426,5 @@ class UserServiceTest {
                 () -> userService.permanentlyDeleteUser(1L)
         );
     }
+
 }
