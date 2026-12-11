@@ -43,8 +43,8 @@ class UserServiceTest {
 
     private UserRequest createRequest() {
         UserRequest request = new UserRequest();
-        request.setUserName("Nandita");
-        request.setEmail("nandita@gmail.com");
+        request.setUserName("Nanthitha");
+        request.setEmail("nanthitha@gmail.com");
         request.setPassword("Password@123");
         return request;
     }
@@ -77,8 +77,8 @@ class UserServiceTest {
         UserResponse response = userService.createUser(request);
 
         assertNotNull(response);
-        assertEquals("Nandita", response.getUserName());
-        assertEquals("nandita@gmail.com", response.getEmail());
+        assertEquals("Nanthitha", response.getUserName());
+        assertEquals("nanthitha@gmail.com", response.getEmail());
 
         verify(userRepository).existsByEmail(request.getEmail());
         verify(passwordEncoder).encode(request.getPassword());
@@ -244,6 +244,10 @@ class UserServiceTest {
 
         when(userRepository.findById(1L))
                 .thenReturn(Optional.of(user));
+
+        // Important: Make the first condition TRUE
+        when(userRepository.existsByEmail("NANTHITHA@GMAIL.COM"))
+                .thenReturn(true);
 
         when(passwordEncoder.encode(request.getPassword()))
                 .thenReturn("newEncodedPassword");

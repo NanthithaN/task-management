@@ -47,8 +47,8 @@ class TaskServiceTest {
     private User createUser(Long id, boolean active) {
         User user = new User(
                 id,
-                "Nandita",
-                "nandita" + id + "@gmail.com",
+                "Nanthitha",
+                "nanthitha" + id + "@gmail.com",
                 "encodedPassword",
                 LocalDateTime.now()
         );
