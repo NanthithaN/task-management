@@ -7,7 +7,8 @@ import com.example.task_management.dto.TaskResponse;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.service.TaskService;
-
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -371,18 +372,20 @@ class TaskControllerTest {
 
     // 16. Invalid page size
 
-    @Test
-    void getAllTasks_WithInvalidSize_ShouldReturnBadRequest()
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, 101})
+    void getAllTasks_WithInvalidSize_ShouldReturnBadRequest(int size)
             throws Exception {
 
         mockMvc.perform(get("/api/tasks")
-                        .param("size", "101"))
+                        .param("size", String.valueOf(size)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message")
                         .value("Page size must be between 1 and 100"));
 
         verifyNoInteractions(taskService);
     }
+
 
     // 17. Invalid sort field
 
@@ -450,4 +453,19 @@ class TaskControllerTest {
                 ))
         );
     }
+    @ParameterizedTest
+    @ValueSource(ints = {1, 100})
+    void getAllTasks_WithValidSize_ShouldReturnTasks(int size)
+            throws Exception {
+
+        when(taskService.getAllTasks(any(Pageable.class)))
+                .thenReturn(createTaskPage());
+
+        mockMvc.perform(get("/api/tasks")
+                        .param("size", String.valueOf(size)))
+                .andExpect(status().isOk());
+
+        verify(taskService).getAllTasks(any(Pageable.class));
+    }
+
 }
