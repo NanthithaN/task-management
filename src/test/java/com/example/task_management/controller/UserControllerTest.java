@@ -45,14 +45,14 @@ class UserControllerTest {
     void setUp() {
 
         userRequest = new UserRequest();
-        userRequest.setUserName("Nandita");
-        userRequest.setEmail("nandita@gmail.com");
+        userRequest.setUserName("Nanthitha");
+        userRequest.setEmail("nanthitha@gmail.com");
         userRequest.setPassword("StrongPass123!");
 
         userResponse = new UserResponse(
                 1L,
-                "Nandita",
-                "nandita@gmail.com",
+                "Nanthitha",
+                "nanthitha@gmail.com",
                 LocalDateTime.now()
         );
     }
@@ -70,8 +70,8 @@ class UserControllerTest {
                         .content(objectMapper.writeValueAsString(userRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.userId").value(1))
-                .andExpect(jsonPath("$.userName").value("Nandita"))
-                .andExpect(jsonPath("$.email").value("nandita@gmail.com"));
+                .andExpect(jsonPath("$.userName").value("Nanthitha"))
+                .andExpect(jsonPath("$.email").value("nanthitha@gmail.com"));
 
         verify(userService).createUser(any(UserRequest.class));
     }
@@ -105,8 +105,8 @@ class UserControllerTest {
         mockMvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].userId").value(1))
-                .andExpect(jsonPath("$[0].userName").value("Nandita"))
-                .andExpect(jsonPath("$[0].email").value("nandita@gmail.com"));
+                .andExpect(jsonPath("$[0].userName").value("Nanthitha"))
+                .andExpect(jsonPath("$[0].email").value("nanthitha@gmail.com"));
 
         verify(userService).getAllUsers();
     }
@@ -122,8 +122,8 @@ class UserControllerTest {
         mockMvc.perform(get("/api/users/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(1))
-                .andExpect(jsonPath("$.userName").value("Nandita"))
-                .andExpect(jsonPath("$.email").value("nandita@gmail.com"));
+                .andExpect(jsonPath("$.userName").value("Nanthitha"))
+                .andExpect(jsonPath("$.email").value("nanthitha@gmail.com"));
 
         verify(userService).getUserById(1L);
     }
@@ -133,16 +133,16 @@ class UserControllerTest {
     @Test
     void getUserByEmail_ShouldReturnUser() throws Exception {
 
-        when(userService.getUserByEmail("nandita@gmail.com"))
+        when(userService.getUserByEmail("nanthitha@gmail.com"))
                 .thenReturn(userResponse);
 
         mockMvc.perform(get("/api/users/search")
-                        .param("email", "nandita@gmail.com"))
+                        .param("email", "nanthitha@gmail.com"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(1))
-                .andExpect(jsonPath("$.email").value("nandita@gmail.com"));
+                .andExpect(jsonPath("$.email").value("nanthitha@gmail.com"));
 
-        verify(userService).getUserByEmail("nandita@gmail.com");
+        verify(userService).getUserByEmail("nanthitha@gmail.com");
     }
 
     // 6. UPDATE USER - PUT /api/users/{id}
@@ -158,8 +158,8 @@ class UserControllerTest {
                         .content(objectMapper.writeValueAsString(userRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(1))
-                .andExpect(jsonPath("$.userName").value("Nandita"))
-                .andExpect(jsonPath("$.email").value("nandita@gmail.com"));
+                .andExpect(jsonPath("$.userName").value("Nanthitha"))
+                .andExpect(jsonPath("$.email").value("nanthitha@gmail.com"));
 
         verify(userService).updateUser(eq(1L), any(UserRequest.class));
     }
