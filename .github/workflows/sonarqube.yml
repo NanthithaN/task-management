@@ -9,7 +9,6 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
 
 jobs:
   sonar-analysis:
@@ -47,7 +46,32 @@ jobs:
           cache: maven
 
       - name: Build, test and generate JaCoCo report
-        run: mvn -B clean verify
+        shell: bash
+        run: |
+          set -o pipefail
+
+          for attempt in 1 2 3 4; do
+            echo "Maven build attempt $attempt of 4"
+
+            if mvn -U -B clean verify 2>&1 | tee /tmp/maven-build.log; then
+              echo "Build successful."
+              exit 0
+            fi
+
+            if ! grep -qE '429|Too Many Requests' /tmp/maven-build.log; then
+              echo "Build failed for a reason other than HTTP 429."
+              exit 1
+            fi
+
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Maven Central rate limit detected. Retrying in $delay seconds..."
+              sleep "$delay"
+            fi
+          done
+
+          echo "Maven build failed after 4 attempts."
+          exit 1
         env:
           SPRING_PROFILES_ACTIVE: test,postgres
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/task_management_test
