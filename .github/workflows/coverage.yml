@@ -4,6 +4,10 @@ name: Code Coverage
 on:
   push:
     branches:
+      - '**'
+
+  pull_request:
+    branches:
       - main
   workflow_dispatch:
 
@@ -40,7 +44,10 @@ jobs:
       - name: Run tests and generate coverage
         run: mvn -B clean verify
         env:
-          SPRING_PROFILES_ACTIVE: test
+          SPRING_PROFILES_ACTIVE: test,postgres
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/task_management_test
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: root
 
       - name: Upload JaCoCo report
         uses: actions/upload-artifact@v4

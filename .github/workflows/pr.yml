@@ -39,4 +39,7 @@ jobs:
       - name: Build and run tests
         run: mvn -B clean verify
         env:
-          SPRING_PROFILES_ACTIVE: test
+          SPRING_PROFILES_ACTIVE: test,postgres
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/task_management_test
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: root
