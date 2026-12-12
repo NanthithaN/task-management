@@ -5,7 +5,7 @@ import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.repository.TaskRepository;
-
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@Profile("postgres")
 public class JpaTaskRepositoryAdapter implements TaskRepository {
 
     private final SpringDataTaskRepository jpaRepository;
