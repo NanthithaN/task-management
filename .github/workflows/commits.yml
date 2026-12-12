@@ -2,12 +2,13 @@
 name: Commit Message Validation
 
 on:
-  push:
-    branches:
-      - '**'
   pull_request:
     branches:
       - main
+
+  push:
+    branches:
+      - '**'
 
 jobs:
   validate-commits:

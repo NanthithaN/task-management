@@ -4,8 +4,8 @@ name: Code Coverage
 on:
   push:
     branches:
-      - main
-      - ci/github-actions-sonarqube
+      - '**'
+
   pull_request:
     branches:
       - main
