@@ -1,0 +1,62 @@
+
+name: Commit Message Validation
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-commits:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Validate commit messages
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -e
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            RANGE="origin/$BASE_REF..$HEAD_SHA"
+            MESSAGES=$(git log --format=%s "$RANGE")
+          elif [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+            MESSAGES=$(git log -1 --format=%s "$HEAD_SHA")
+          else
+            MESSAGES=$(git log --format=%s "$BEFORE_SHA..$HEAD_SHA")
+          fi
+
+          if [ -z "$MESSAGES" ]; then
+            echo "No commits found to validate."
+            exit 1
+          fi
+
+          FAILED=0
+
+          while IFS= read -r MESSAGE; do
+            echo "Checking: $MESSAGE"
+
+            if [[ ! "$MESSAGE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?:\ .+ ]]; then
+              echo "Invalid commit message: $MESSAGE"
+              FAILED=1
+            fi
+          done <<< "$MESSAGES"
+
+          if [ "$FAILED" -eq 1 ]; then
+            echo "Commit message validation failed."
+            exit 1
+          fi
+
+          echo "All commit messages are valid."
