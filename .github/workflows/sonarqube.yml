@@ -81,7 +81,7 @@ jobs:
           echo "Maven build failed after 4 attempts."
           exit 1
 
-      # Run SonarQube Cloud analysis with retry
+
       - name: Run SonarQube Cloud analysis
         shell: bash
         env:
@@ -92,7 +92,7 @@ jobs:
           for attempt in 1 2 3 4; do
             echo "SonarQube analysis attempt $attempt of 4"
 
-            if mvn -U -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            if mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
               -Dsonar.projectKey=NanthithaN_task-management \
               -Dsonar.organization=nanthithan \
               -Dsonar.host.url=https://sonarcloud.io \
@@ -118,3 +118,4 @@ jobs:
 
           echo "SonarQube analysis failed after 4 attempts."
           exit 1
+
