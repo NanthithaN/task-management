@@ -32,7 +32,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@ActiveProfiles({"postgres", "test"})
+@ActiveProfiles("test")
 @Transactional
 class TaskManagementIntegrationTest {
 
