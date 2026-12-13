@@ -236,7 +236,7 @@ class TaskRepositoryTest {
         boolean result =
                 taskRepository.existsByAssignedTo_UserIdAndStatusIn(
                         assignedTo.getUserId(),
-                        List.of(TaskStatus.IN_PROGRESS, TaskStatus.IN_PROGRESS)
+                        List.of(TaskStatus.IN_PROGRESS, TaskStatus.COMPLETED)
                 );
 
         assertTrue(result);
