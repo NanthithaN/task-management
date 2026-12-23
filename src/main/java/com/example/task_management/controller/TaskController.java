@@ -1,12 +1,15 @@
 
 package com.example.task_management.controller;
 
+import com.example.task_management.dto.CursorPageResponse;
 import com.example.task_management.dto.TaskRequest;
 import com.example.task_management.dto.TaskResponse;
 import com.example.task_management.dto.TaskPatchRequest;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
+import com.example.task_management.service.IdempotentTaskCreationService;
 import com.example.task_management.service.TaskService;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import jakarta.validation.Valid;
 
@@ -27,6 +30,7 @@ public class TaskController {
 
     private final TaskService taskService;
 
+    private final IdempotentTaskCreationService idempotentTaskCreationService;
     private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "createdAt",
             "updatedAt",
@@ -36,8 +40,9 @@ public class TaskController {
             "title"
     );
 
-    public TaskController(TaskService taskService) {
+    public TaskController(TaskService taskService, IdempotentTaskCreationService idempotentTaskCreationService) {
         this.taskService = taskService;
+        this.idempotentTaskCreationService = idempotentTaskCreationService;
     }
 
     // Common pagination and sorting configuration
@@ -80,26 +85,27 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<TaskResponse> createTask(
-            @Valid @RequestBody TaskRequest request) {
-
-        TaskResponse response = taskService.createTask(request);
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody TaskRequest request
+    ) {
+        TaskResponse response =
+                idempotentTaskCreationService.createTask(
+                        idempotencyKey,
+                        request
+                );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Get all tasks with pagination and sorting
+    // Get all tasks with cursor pagination (newest first, optional status filter)
     @GetMapping
-    public ResponseEntity<Page<TaskResponse>> getAllTasks(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "createdAt") String sortBy,
-            @RequestParam(defaultValue = "desc") String direction) {
-
-        Pageable pageable = createPageable(
-                page, size, sortBy, direction);
+    public ResponseEntity<CursorPageResponse<TaskResponse>> getAllTasks(
+            @RequestParam(required = false) TaskStatus status,
+            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(required = false) String after) {
 
         return ResponseEntity.ok(
-                taskService.getAllTasks(pageable));
+                taskService.getTasksWithCursor(status, after, limit));
     }
 
     @GetMapping("/{id}")

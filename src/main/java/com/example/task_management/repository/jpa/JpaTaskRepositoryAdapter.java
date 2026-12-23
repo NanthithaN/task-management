@@ -40,6 +40,12 @@ public class JpaTaskRepositoryAdapter implements TaskRepository {
     }
 
     @Override
+    public List<Task> findTasksWithCursor(
+            TaskStatus status, Long afterId, Pageable pageable) {
+        return jpaRepository.findTasksWithCursor(status, afterId, pageable);
+    }
+
+    @Override
     public Page<Task> findByAssignedTo(
             Long userId, Pageable pageable) {
         return jpaRepository.findByAssignedTo_UserId(
