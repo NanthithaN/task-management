@@ -52,6 +52,18 @@ public interface SpringDataTaskRepository
     @Query("""
     SELECT t FROM Task t
     WHERE (:status IS NULL OR t.status = :status)
+    AND (:afterId IS NULL OR t.id < :afterId)
+    ORDER BY t.id DESC
+    """)
+    List<Task> findTasksWithCursor(
+            @Param("status") TaskStatus status,
+            @Param("afterId") Long afterId,
+            Pageable pageable
+    );
+
+    @Query("""
+    SELECT t FROM Task t
+    WHERE (:status IS NULL OR t.status = :status)
     AND (:priority IS NULL OR t.priority = :priority)
     AND (:assignedTo IS NULL OR t.assignedTo.userId = :assignedTo)
     """)

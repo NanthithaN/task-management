@@ -1,18 +1,23 @@
 
 package com.example.task_management.service;
 
+import com.example.task_management.dto.CursorPageResponse;
 import com.example.task_management.dto.TaskPatchRequest;
 import com.example.task_management.dto.TaskRequest;
 import com.example.task_management.dto.TaskResponse;
 import com.example.task_management.exception.BusinessRuleException;
 import com.example.task_management.exception.ResourceNotFoundException;
+import com.example.task_management.model.EmailJob;
 import com.example.task_management.model.Task;
 import com.example.task_management.model.TaskPriority;
 import com.example.task_management.model.TaskStatus;
 import com.example.task_management.model.User;
+import com.example.task_management.repository.EmailJobRepository;
 import com.example.task_management.repository.TaskRepository;
 import com.example.task_management.repository.UserRepository;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,6 +27,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -41,8 +50,30 @@ class TaskServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private EmailJobRepository emailJobRepository;
+
     @InjectMocks
     private TaskService taskService;
+
+    @BeforeEach
+    void authenticateAsOwner() {
+        authenticateAs("2");
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private void authenticateAs(String userId) {
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .subject(userId)
+                .claim("iss", "task-management-api")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt, List.of()));
+    }
 
     private User createUser(Long id, boolean active) {
         User user = new User(
@@ -119,6 +150,7 @@ class TaskServiceTest {
         assertEquals(TaskPriority.HIGH, response.getPriority());
 
         verify(taskRepository).save(any(Task.class));
+        verify(emailJobRepository).save(any(EmailJob.class));
     }
 
     // 2. CREATE TASK - ASSIGNEE NOT FOUND
@@ -283,6 +315,7 @@ class TaskServiceTest {
     // 12. DELETE TASK - SUCCESS
     @Test
     void deleteTask_shouldDeleteSuccessfully() {
+        when(taskRepository.findById(10L)).thenReturn(Optional.of(createTask()));
         when(taskRepository.deleteById(10L)).thenReturn(true);
 
         assertDoesNotThrow(() -> taskService.deleteTask(10L));
@@ -293,12 +326,62 @@ class TaskServiceTest {
     // 13. DELETE TASK - NOT FOUND
     @Test
     void deleteTask_shouldThrowExceptionWhenTaskNotFound() {
-        when(taskRepository.deleteById(10L)).thenReturn(false);
+        when(taskRepository.findById(10L)).thenReturn(Optional.empty());
 
         assertThrows(
                 ResourceNotFoundException.class,
                 () -> taskService.deleteTask(10L)
         );
+    }
+
+    @Test
+    void updateTask_shouldThrowForbiddenWhenNotOwner() {
+        authenticateAs("999");
+        when(taskRepository.findById(10L)).thenReturn(Optional.of(createTask()));
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> taskService.updateTask(10L, createRequest())
+        );
+
+        verify(taskRepository, never()).save(any(Task.class));
+    }
+
+    @Test
+    void deleteTask_shouldThrowForbiddenWhenNotOwner() {
+        authenticateAs("999");
+        when(taskRepository.findById(10L)).thenReturn(Optional.of(createTask()));
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> taskService.deleteTask(10L)
+        );
+
+        verify(taskRepository, never()).deleteById(anyLong());
+    }
+
+    @Test
+    void getTasksWithCursor_shouldCapLimitAt100AndReturnNextCursor() {
+        Task t1 = createTask();
+        t1.setTaskId(10L);
+        Task t2 = createTask();
+        t2.setTaskId(9L);
+
+        when(taskRepository.findTasksWithCursor(eq(TaskStatus.NOT_STARTED), eq(20L), any(Pageable.class)))
+                .thenReturn(List.of(t1, t2));
+
+        CursorPageResponse<TaskResponse> page = taskService.getTasksWithCursor(TaskStatus.NOT_STARTED, "20", 1);
+
+        assertEquals(1, page.getItems().size());
+        assertEquals(10L, page.getItems().get(0).getTaskId());
+        assertEquals("10", page.getNextCursor());
+
+        when(taskRepository.findTasksWithCursor(isNull(), isNull(), eq(PageRequest.of(0, 101))))
+                .thenReturn(List.of(t1));
+
+        CursorPageResponse<TaskResponse> capped = taskService.getTasksWithCursor(null, null, 500);
+        assertEquals(1, capped.getItems().size());
+        assertNull(capped.getNextCursor());
     }
 
     // 14. GET TASKS BY STATUS

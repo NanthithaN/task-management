@@ -8,6 +8,7 @@ import com.example.task_management.model.TaskStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface TaskRepository extends UserTaskQueryRepository {
@@ -17,6 +18,12 @@ public interface TaskRepository extends UserTaskQueryRepository {
     Page<Task> findAll(Pageable pageable);
 
     Optional<Task> findById(Long taskId);
+
+    List<Task> findTasksWithCursor(
+            TaskStatus status,
+            Long afterId,
+            Pageable pageable
+    );
 
     Page<Task> findByAssignedTo(
             Long userId,
